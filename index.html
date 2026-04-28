@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Bitrates OS</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(255,255,255,0.08);
+      --panel-strong: rgba(255,255,255,0.12);
+      --card: rgba(255,255,255,0.94);
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #28b8df;
+      --blue2: #4b8df7;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 22px;
+      --shadow: 0 22px 70px rgba(2, 8, 23, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(40,184,223,.28), transparent 35%),
+        radial-gradient(circle at top right, rgba(75,141,247,.24), transparent 35%),
+        linear-gradient(135deg, #07111f 0%, #0f172a 45%, #07111f 100%);
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 34px;
+      overflow: hidden;
+      box-shadow: 0 35px 90px rgba(0,0,0,.35);
+      backdrop-filter: blur(18px);
+    }
+    .login-brand {
+      padding: 44px;
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(40,184,223,.24), rgba(75,141,247,.18)),
+        rgba(255,255,255,.03);
+    }
+    .logo-text {
+      font-size: 42px;
+      line-height: .95;
+      font-weight: 900;
+      letter-spacing: -2px;
+      margin: 0 0 16px;
+      background: linear-gradient(90deg, var(--blue), var(--blue2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .login-brand h2 { font-size: 34px; margin: 22px 0 12px; letter-spacing: -1px; }
+    .login-brand p { color: #cbd5e1; line-height: 1.65; }
+    .feature-list { display: grid; gap: 12px; margin-top: 30px; }
+    .feature-item { padding: 13px 15px; border-radius: 18px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); }
+    .login-form { background: rgba(255,255,255,.94); padding: 44px; }
+    .login-form h1 { margin: 0; font-size: 30px; letter-spacing: -1px; }
+    .login-form p { color: var(--muted); margin-bottom: 28px; }
+    label { font-size: 13px; font-weight: 800; color: #334155; display: block; margin-bottom: 7px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dbe3ef;
+      border-radius: 15px;
+      background: #fff;
+      outline: none;
+      transition: .2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue2); box-shadow: 0 0 0 4px rgba(75,141,247,.12); }
+    textarea { min-height: 92px; resize: vertical; }
+    .field { margin-bottom: 16px; }
+    .demo-note { background: #eff6ff; color: #1d4ed8; padding: 12px 14px; border-radius: 16px; font-size: 13px; margin-top: 14px; }
+
+    /* App */
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      background: rgba(2,8,23,.52);
+      border-right: 1px solid rgba(255,255,255,.1);
+      backdrop-filter: blur(18px);
+      color: white;
+    }
+    .brand { margin-bottom: 28px; }
+    .brand-title { font-size: 31px; font-weight: 950; letter-spacing: -1.8px; background: linear-gradient(90deg, var(--blue), var(--blue2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .brand-sub { color: #94a3b8; font-size: 12px; margin-top: 6px; }
+    .nav { display: grid; gap: 8px; }
+    .nav button {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      color: #cbd5e1;
+      background: transparent;
+      font-weight: 800;
+      transition: .18s;
+    }
+    .nav button:hover { background: rgba(255,255,255,.08); color: white; }
+    .nav button.active { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: white; box-shadow: 0 12px 30px rgba(75,141,247,.25); }
+    .sidebar-bottom { position: absolute; left: 24px; right: 24px; bottom: 24px; }
+    .user-pill { padding: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.11); border-radius: 18px; margin-bottom: 10px; }
+    .user-pill strong { display: block; }
+    .user-pill span { color: #94a3b8; font-size: 12px; }
+
+    main { padding: 28px; overflow: hidden; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+      color: white;
+    }
+    .topbar h1 { margin: 0; font-size: 33px; letter-spacing: -1.3px; }
+    .topbar p { margin: 6px 0 0; color: #cbd5e1; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 0;
+      border-radius: 15px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 900;
+      background: white;
+      color: #0f172a;
+      box-shadow: 0 10px 26px rgba(2,8,23,.12);
+      transition: .18s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--blue), var(--blue2)); color: white; }
+    .btn.green { background: var(--success); color: white; }
+    .btn.purple { background: #7c3aed; color: white; }
+    .btn.ghost { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.12); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .two-col { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(380px, 1.7fr); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 18px; font-size: 20px; letter-spacing: -.5px; }
+    .stat-card { position: relative; overflow: hidden; }
+    .stat-card:after { content: ""; position: absolute; inset: auto -35px -48px auto; width: 120px; height: 120px; background: linear-gradient(135deg, rgba(40,184,223,.16), rgba(75,141,247,.18)); border-radius: 50%; }
+    .stat-title { color: var(--muted); font-size: 13px; font-weight: 800; }
+    .stat-value { font-size: 29px; font-weight: 950; margin-top: 8px; letter-spacing: -1px; }
+    .stat-hint { font-size: 12px; color: var(--muted); margin-top: 7px; }
+    form { display: grid; gap: 13px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; }
+    th, td { text-align: left; padding: 13px 11px; border-bottom: 1px solid #e2e8f0; font-size: 14px; vertical-align: top; }
+    th { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    tr:last-child td { border-bottom: 0; }
+    .status { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 900; }
+    .status.paid { background: #dcfce7; color: #047857; }
+    .status.unpaid { background: #fef3c7; color: #b45309; }
+    .delete, .small-btn { border: 0; border-radius: 12px; padding: 8px 10px; cursor: pointer; font-weight: 900; margin: 2px; }
+    .delete { background: #fee2e2; color: #991b1b; }
+    .small-btn { background: #e0f2fe; color: #075985; }
+    .resource-card { border: 1px solid #e2e8f0; border-radius: 18px; padding: 16px; background: white; box-shadow: 0 10px 25px rgba(15,23,42,.06); }
+    .resource-card h3 { margin: 10px 0 5px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .right { text-align: right; }
+
+    .invoice-box { background: white; border-radius: 26px; padding: 30px; border: 1px solid #e2e8f0; box-shadow: var(--shadow); }
+    .invoice-head { display: flex; justify-content: space-between; gap: 20px; border-bottom: 3px solid #0f172a; padding-bottom: 18px; margin-bottom: 20px; }
+    .invoice-title { font-size: 38px; font-weight: 950; letter-spacing: -1px; background: linear-gradient(90deg, var(--blue), var(--blue2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .mobile-menu { display: none; }
+
+    @media(max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      .sidebar-bottom { position: static; margin-top: 18px; }
+      .two-col { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .login-card { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 600px) {
+      main, aside { padding: 18px; }
+      .topbar h1 { font-size: 25px; }
+      .logo-text, .brand-title { font-size: 30px; }
+      .login-brand, .login-form { padding: 28px; }
+      .invoice-head { flex-direction: column; }
+    }
+    @media print {
+      body { background: white; }
+      body * { visibility: hidden; }
+      #invoicePreview, #invoicePreview * { visibility: visible; }
+      #invoicePreview { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo-text">The Bitrates™</div>
+        <h2>Your business command centre.</h2>
+        <p>Premium finance, invoice, project, task, and resource management system built for The Bitrates.</p>
+        <div class="feature-list">
+          <div class="feature-item">✓ Finance & expense tracking</div>
+          <div class="feature-item">✓ Invoice creator with email + PDF</div>
+          <div class="feature-item">✓ Projects, tasks, suppliers, venues & resources</div>
+          <div class="feature-item">✓ Ready to connect with Firebase/Supabase for cloud hosting</div>
+        </div>
+      </div>
+      <div class="login-form">
+        <h1>Login</h1>
+        <p>Access The Bitrates Finance & Operations dashboard.</p>
+        <form onsubmit="login(event)">
+          <div class="field"><label>Email</label><input id="loginEmail" type="email" value="info@thebitrates.com" required /></div>
+          <div class="field"><label>Password</label><input id="loginPassword" type="password" value="thebitrates" required /></div>
+          <button class="btn primary" style="width:100%;" type="submit">Login to Dashboard</button>
+        </form>
+        <div class="demo-note"><strong>Demo login:</strong><br>Email: info@thebitrates.com<br>Password: thebitrates</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appScreen" class="app-shell hidden">
+    <aside class="no-print">
+      <div class="brand">
+        <div class="brand-title">The Bitrates™</div>
+        <div class="brand-sub">Finance • Operations • Invoices</div>
+      </div>
+      <nav class="nav">
+        <button class="tab active" onclick="showTab('dashboard', this)">Dashboard</button>
+        <button class="tab" onclick="showTab('finance', this)">Finance</button>
+        <button class="tab" onclick="showTab('invoices', this)">Invoices</button>
+        <button class="tab" onclick="showTab('projects', this)">Projects</button>
+        <button class="tab" onclick="showTab('tasks', this)">Tasks</button>
+        <button class="tab" onclick="showTab('resources', this)">Resources</button>
+        <button class="tab" onclick="showTab('reports', this)">Reports</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-pill"><strong>The Bitrates Pty Ltd</strong><span>info@thebitrates.com</span></div>
+        <button class="btn ghost" style="width:100%;" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar no-print">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p>Premium business management system for music, media, events, and production.</p>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" onclick="exportData()">Export Data</button>
+          <button class="btn primary" onclick="showTabByName('invoices')">Create Invoice</button>
+        </div>
+      </div>
+
+      <section id="dashboard">
+        <div class="grid">
+          <div class="card stat-card"><div class="stat-title">Total Income</div><div class="stat-value" id="totalIncome">$0</div><div class="stat-hint">All recorded income</div></div>
+          <div class="card stat-card"><div class="stat-title">Total Expenses</div><div class="stat-value" id="totalExpenses">$0</div><div class="stat-hint">All business expenses</div></div>
+          <div class="card stat-card"><div class="stat-title">Net Profit</div><div class="stat-value" id="netProfit">$0</div><div class="stat-hint">Income minus expenses</div></div>
+          <div class="card stat-card"><div class="stat-title">Unpaid Invoices</div><div class="stat-value" id="unpaidInvoices">$0</div><div class="stat-hint">Outstanding invoice value</div></div>
+          <div class="card stat-card"><div class="stat-title">Active Projects</div><div class="stat-value" id="activeProjects">0</div><div class="stat-hint">Current operations</div></div>
+          <div class="card stat-card"><div class="stat-title">Pending Tasks</div><div class="stat-value" id="pendingTasks">0</div><div class="stat-hint">Tasks not completed</div></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h2>Recent Transactions</h2><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody id="recentTransactions"></tbody></table></div>
+          <div class="card"><h2>Recent Invoices</h2><table><thead><tr><th>Invoice</th><th>Client</th><th>Total</th><th>Status</th></tr></thead><tbody id="recentInvoices"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="finance" class="hidden">
+        <div class="two-col">
+          <div class="card"><h2>Add Transaction</h2><form onsubmit="addTransaction(event)"><label>Type</label><select id="transactionType"><option value="income">Income</option><option value="expense">Expense</option></select><label>Date</label><input type="date" id="transactionDate" required /><label>Category</label><input type="text" id="transactionCategory" placeholder="Music Video, Event, Studio, Marketing" required /><label>Description</label><input type="text" id="transactionDescription" placeholder="Sponsor payment, artist fee, camera rental" required /><label>Amount</label><input type="number" id="transactionAmount" placeholder="1000" required /><button class="btn primary" type="submit">Add Transaction</button></form></div>
+          <div class="card"><h2>Finance Records</h2><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead><tbody id="transactionTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="invoices" class="hidden">
+        <div class="two-col">
+          <div class="card no-print"><h2>Invoice Creator</h2><form onsubmit="createInvoice(event)"><div class="form-grid"><div><label>Invoice Number</label><input type="text" id="invoiceNumber" required /></div><div><label>Status</label><select id="invoiceStatus"><option>Unpaid</option><option>Paid</option><option>Partially Paid</option><option>Cancelled</option></select></div></div><label>Client Name</label><input type="text" id="invoiceClient" required /><label>Client Email</label><input type="email" id="invoiceEmail" placeholder="client@email.com" /><div class="form-grid"><div><label>Issue Date</label><input type="date" id="invoiceDate" required /></div><div><label>Due Date</label><input type="date" id="invoiceDueDate" required /></div></div><label>Service / Item</label><select id="invoiceItem"><option>Music Video Production</option><option>Photography</option><option>Event Management</option><option>Artist Booking</option><option>Social Media Marketing</option><option>Web / Software Development</option><option>Other Service</option></select><label>Description</label><textarea id="invoiceDescription" placeholder="Production, editing, artist management, event service..."></textarea><div class="form-grid"><div><label>Quantity</label><input type="number" id="invoiceQty" value="1" required /></div><div><label>Rate</label><input type="number" id="invoiceRate" placeholder="1000" required /></div></div><label>GST %</label><input type="number" id="invoiceGst" value="10" /><button class="btn primary" type="submit">Create Invoice</button></form></div>
+          <div>
+            <div class="card no-print" style="margin-bottom:18px;"><h2>Invoice Records</h2><table><thead><tr><th>No.</th><th>Client</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="invoiceTable"></tbody></table></div>
+            <div id="invoicePreview" class="invoice-box">
+              <div class="invoice-head"><div><h2 style="margin:0;">THE BITRATES</h2><p class="muted">Music Video Production • Photography • Event Management • Artist Booking • Social Media Marketing • Web & Software Development</p><p class="muted">4/40-42 Empress Street, Hurstville NSW 2220, Australia<br>Email: info@thebitrates.com<br>Phone: +61 403 883 099<br>ABN: 90 683 552 712</p></div><div class="right"><div class="invoice-title">INVOICE</div><p><strong id="previewNumber">INV-001</strong></p></div></div>
+              <div class="grid"><div><h3>Bill To</h3><p id="previewClient">Client Name</p><p class="muted" id="previewEmail">client@email.com</p></div><div><h3>Invoice Details</h3><p class="muted">Issue: <span id="previewDate">---</span><br>Due: <span id="previewDueDate">---</span><br>Terms: Due within 7 days<br>Status: <span id="previewStatus">Unpaid</span></p></div></div>
+              <table><thead><tr><th>Service</th><th>Description</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody><tr><td id="previewItem">Service</td><td id="previewDescription">Description</td><td id="previewQty">1</td><td id="previewRate">$0</td><td id="previewLineTotal">$0</td></tr></tbody></table>
+              <div style="display:flex; justify-content:flex-end; margin-top:20px;"><table style="max-width:360px;"><tr><td>Subtotal</td><td class="right" id="previewSubtotal">$0</td></tr><tr><td>GST</td><td class="right" id="previewGstAmount">$0</td></tr><tr><th>Total</th><th class="right" id="previewTotal">$0</th></tr></table></div>
+              <p class="muted"><strong>Payment Details:</strong><br>Account Name: The Bitrates Pty Ltd<br>BSB: 032 055<br>Account Number: 000176990</p>
+              <div class="actions no-print"><button class="btn purple" onclick="printInvoice()">Print / Save PDF</button><button class="btn green" onclick="sendInvoiceEmail()">Send Invoice by Email</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="hidden"><div class="two-col"><div class="card"><h2>Add Project</h2><form onsubmit="addProject(event)"><label>Project Name</label><input type="text" id="projectName" required /><label>Client</label><input type="text" id="projectClient" /><label>Status</label><select id="projectStatus"><option>Active</option><option>Completed</option><option>On Hold</option></select><label>Budget</label><input type="number" id="projectBudget" /><label>Due Date</label><input type="date" id="projectDueDate" /><button class="btn primary" type="submit">Add Project</button></form></div><div class="card"><h2>Projects</h2><table><thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Budget</th><th>Due Date</th><th>Action</th></tr></thead><tbody id="projectTable"></tbody></table></div></div></section>
+      <section id="tasks" class="hidden"><div class="two-col"><div class="card"><h2>Add Task</h2><form onsubmit="addTask(event)"><label>Task Title</label><input type="text" id="taskTitle" required /><label>Project</label><input type="text" id="taskProject" /><label>Due Date</label><input type="date" id="taskDueDate" /><label>Status</label><select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Done</option></select><button class="btn primary" type="submit">Add Task</button></form></div><div class="card"><h2>Tasks</h2><table><thead><tr><th>Task</th><th>Project</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="taskTable"></tbody></table></div></div></section>
+      <section id="resources" class="hidden"><div class="two-col"><div class="card"><h2>Add Business Resource</h2><form onsubmit="addResource(event)"><label>Resource Type</label><select id="resourceType"><option>Document</option><option>Supplier</option><option>Client</option><option>Artist</option><option>Venue</option><option>Equipment</option><option>Link</option><option>Other</option></select><label>Name</label><input type="text" id="resourceName" required /><label>Contact / Link</label><input type="text" id="resourceContact" placeholder="Email, phone, website, Google Drive link" /><label>Notes</label><textarea id="resourceNotes" placeholder="Contracts, rates, availability, usage details..."></textarea><button class="btn primary" type="submit">Add Resource</button></form></div><div class="card"><h2>All Business Resources</h2><div class="grid" id="resourceList"></div></div></div></section>
+      <section id="reports" class="hidden"><div class="card"><h2>Monthly Profit Report</h2><table><thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="reportTable"></tbody></table></div></section>
+    </main>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'the_bitrates_finance_operations_data_v2';
+    const SESSION_KEY = 'the_bitrates_session';
+    const LOGIN_EMAIL = 'info@thebitrates.com';
+    const LOGIN_PASSWORD = 'thebitrates';
+
+    const demoData = {
+      transactions: [
+        { id: Date.now() + 1, type: 'income', date: '2026-04-01', category: 'Music Video', description: 'Sponsor payment', amount: 2500 },
+        { id: Date.now() + 2, type: 'expense', date: '2026-04-03', category: 'Production', description: 'Camera and lighting rental', amount: 350 }
+      ],
+      invoices: [
+        { id: Date.now() + 5, number: 'INV-001', client: 'Demo Sponsor', email: 'client@email.com', date: '2026-04-10', dueDate: '2026-04-17', item: 'Music Video Production', description: 'Brand placement and promotional production package', qty: 1, rate: 1500, gst: 10, status: 'Unpaid' }
+      ],
+      projects: [{ id: Date.now() + 3, name: 'Upcoming Music Video', client: 'The Bitrates', status: 'Active', budget: 5000, dueDate: '2026-05-15' }],
+      tasks: [{ id: Date.now() + 4, title: 'Confirm model and location schedule', project: 'Upcoming Music Video', dueDate: '2026-04-30', status: 'Pending' }],
+      resources: [
+        { id: Date.now() + 6, type: 'Venue', name: 'Sample Venue', contact: 'venue@email.com', notes: 'Check availability and hire cost.' },
+        { id: Date.now() + 7, type: 'Document', name: 'Model Release Contract', contact: 'Add document link', notes: 'Use before every music video shoot.' }
+      ]
+    };
+
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || demoData;
+    let selectedInvoice = data.invoices[0] || null;
+
+    function initDates() {
+      if (document.getElementById('transactionDate')) transactionDate.valueAsDate = new Date();
+      if (document.getElementById('invoiceDate')) invoiceDate.valueAsDate = new Date();
+      if (document.getElementById('invoiceDueDate')) invoiceDueDate.valueAsDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      if (document.getElementById('invoiceNumber')) invoiceNumber.value = nextInvoiceNumber();
+    }
+
+    function login(event) {
+      event.preventDefault();
+      const email = loginEmail.value.trim().toLowerCase();
+      const pass = loginPassword.value;
+      if (email === LOGIN_EMAIL && pass === LOGIN_PASSWORD) {
+        localStorage.setItem(SESSION_KEY, 'active');
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        initDates(); render(); if (selectedInvoice) renderInvoice(selectedInvoice);
+      } else {
+        alert('Incorrect login. Use info@thebitrates.com / thebitrates for this demo.');
+      }
+    }
+    function logout() { localStorage.removeItem(SESSION_KEY); appScreen.classList.add('hidden'); loginScreen.classList.remove('hidden'); }
+    function checkSession() { if (localStorage.getItem(SESSION_KEY) === 'active') { loginScreen.classList.add('hidden'); appScreen.classList.remove('hidden'); initDates(); render(); if (selectedInvoice) renderInvoice(selectedInvoice); } }
+
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function money(amount) { return new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(Number(amount || 0)); }
+    function invoiceTotal(inv) { const subtotal = Number(inv.qty || 0) * Number(inv.rate || 0); return subtotal + (subtotal * Number(inv.gst || 0) / 100); }
+    function nextInvoiceNumber() { return 'INV-' + String((data.invoices?.length || 0) + 1).padStart(3, '0'); }
+    function statusClass(status) { return status === 'Paid' ? 'paid' : status === 'Unpaid' ? 'unpaid' : ''; }
+
+    function showTab(tabId, btn) {
+      document.querySelectorAll('main section').forEach(section => section.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      btn.classList.add('active');
+      pageTitle.textContent = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+      render();
+    }
+    function showTabByName(tabId) { const btn = [...document.querySelectorAll('.tab')].find(b => b.textContent.toLowerCase().includes(tabId.slice(0, -1)) || b.textContent.toLowerCase() === tabId); if (btn) showTab(tabId, btn); }
+
+    function addTransaction(event) { event.preventDefault(); data.transactions.unshift({ id: Date.now(), type: transactionType.value, date: transactionDate.value, category: transactionCategory.value, description: transactionDescription.value, amount: Number(transactionAmount.value) }); event.target.reset(); transactionDate.valueAsDate = new Date(); saveData(); render(); }
+    function addProject(event) { event.preventDefault(); data.projects.unshift({ id: Date.now(), name: projectName.value, client: projectClient.value, status: projectStatus.value, budget: Number(projectBudget.value || 0), dueDate: projectDueDate.value }); event.target.reset(); saveData(); render(); }
+    function addTask(event) { event.preventDefault(); data.tasks.unshift({ id: Date.now(), title: taskTitle.value, project: taskProject.value, dueDate: taskDueDate.value, status: taskStatus.value }); event.target.reset(); saveData(); render(); }
+    function addResource(event) { event.preventDefault(); data.resources.unshift({ id: Date.now(), type: resourceType.value, name: resourceName.value, contact: resourceContact.value, notes: resourceNotes.value }); event.target.reset(); saveData(); render(); }
+    function createInvoice(event) { event.preventDefault(); const inv = { id: Date.now(), number: invoiceNumber.value, client: invoiceClient.value, email: invoiceEmail.value, date: invoiceDate.value, dueDate: invoiceDueDate.value, item: invoiceItem.value, description: invoiceDescription.value, qty: Number(invoiceQty.value), rate: Number(invoiceRate.value), gst: Number(invoiceGst.value || 0), status: invoiceStatus.value }; data.invoices.unshift(inv); selectedInvoice = inv; saveData(); renderInvoice(inv); render(); event.target.reset(); invoiceDate.valueAsDate = new Date(); invoiceDueDate.valueAsDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); invoiceNumber.value = nextInvoiceNumber(); }
+
+    function deleteTransaction(id) { data.transactions = data.transactions.filter(item => item.id !== id); saveData(); render(); }
+    function deleteProject(id) { data.projects = data.projects.filter(item => item.id !== id); saveData(); render(); }
+    function deleteTask(id) { data.tasks = data.tasks.filter(item => item.id !== id); saveData(); render(); }
+    function deleteResource(id) { data.resources = data.resources.filter(item => item.id !== id); saveData(); render(); }
+    function deleteInvoice(id) { data.invoices = data.invoices.filter(item => item.id !== id); selectedInvoice = data.invoices[0] || null; saveData(); render(); if (selectedInvoice) renderInvoice(selectedInvoice); }
+    function viewInvoice(id) { selectedInvoice = data.invoices.find(inv => inv.id === id); renderInvoice(selectedInvoice); }
+    function markInvoicePaid(id) { const inv = data.invoices.find(i => i.id === id); if (inv) inv.status = 'Paid'; saveData(); render(); renderInvoice(inv); }
+
+    function renderInvoice(inv) {
+      if (!inv) return;
+      const subtotal = Number(inv.qty || 0) * Number(inv.rate || 0);
+      const gstAmount = subtotal * Number(inv.gst || 0) / 100;
+      previewNumber.textContent = inv.number; previewClient.textContent = inv.client; previewEmail.textContent = inv.email || ''; previewDate.textContent = inv.date; previewDueDate.textContent = inv.dueDate; previewStatus.textContent = inv.status; previewItem.textContent = inv.item; previewDescription.textContent = inv.description || '-'; previewQty.textContent = inv.qty; previewRate.textContent = money(inv.rate); previewLineTotal.textContent = money(subtotal); previewSubtotal.textContent = money(subtotal); previewGstAmount.textContent = money(gstAmount); previewTotal.textContent = money(subtotal + gstAmount);
+    }
+    function printInvoice() { window.print(); }
+    function sendInvoiceEmail() { if (!selectedInvoice) return alert('Please create or select an invoice first.'); const subject = encodeURIComponent(`Invoice ${selectedInvoice.number} from The Bitrates`); const body = encodeURIComponent(`Hello ${selectedInvoice.client},\n\nPlease find invoice ${selectedInvoice.number} from The Bitrates.\n\nTotal Amount: ${money(invoiceTotal(selectedInvoice))}\nDue Date: ${selectedInvoice.dueDate}\nPayment terms: Due within 7 days.\n\nPlease reply to this email if you need any changes.\n\nRegards,\nThe Bitrates`); window.location.href = `mailto:${selectedInvoice.email || ''}?subject=${subject}&body=${body}`; }
+    function exportData() { const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'the-bitrates-business-data.json'; a.click(); URL.revokeObjectURL(url); }
+
+    function render() {
+      if (!data.invoices) data.invoices = []; if (!data.resources) data.resources = [];
+      const income = data.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + Number(t.amount), 0);
+      const expenses = data.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + Number(t.amount), 0);
+      const unpaid = data.invoices.filter(i => i.status !== 'Paid' && i.status !== 'Cancelled').reduce((sum, i) => sum + invoiceTotal(i), 0);
+      totalIncome.textContent = money(income); totalExpenses.textContent = money(expenses); netProfit.textContent = money(income - expenses); unpaidInvoices.textContent = money(unpaid); activeProjects.textContent = data.projects.filter(p => p.status === 'Active').length; pendingTasks.textContent = data.tasks.filter(t => t.status !== 'Done').length;
+      recentTransactions.innerHTML = data.transactions.slice(0, 5).map(t => `<tr><td>${t.date}</td><td>${t.type}</td><td>${t.category}</td><td>${t.description}</td><td>${money(t.amount)}</td></tr>`).join('');
+      recentInvoices.innerHTML = data.invoices.slice(0, 5).map(i => `<tr><td>${i.number}</td><td>${i.client}</td><td>${money(invoiceTotal(i))}</td><td><span class="status ${statusClass(i.status)}">${i.status}</span></td></tr>`).join('');
+      transactionTable.innerHTML = data.transactions.map(t => `<tr><td>${t.date}</td><td>${t.type}</td><td>${t.category}</td><td>${t.description}</td><td>${money(t.amount)}</td><td><button class="delete" onclick="deleteTransaction(${t.id})">Delete</button></td></tr>`).join('');
+      invoiceTable.innerHTML = data.invoices.map(i => `<tr><td>${i.number}</td><td>${i.client}<br><span class="muted">${i.email || ''}</span></td><td>${money(invoiceTotal(i))}</td><td><span class="status ${statusClass(i.status)}">${i.status}</span></td><td><button class="small-btn" onclick="viewInvoice(${i.id})">View</button><button class="small-btn" onclick="markInvoicePaid(${i.id})">Paid</button><button class="delete" onclick="deleteInvoice(${i.id})">Delete</button></td></tr>`).join('');
+      projectTable.innerHTML = data.projects.map(p => `<tr><td>${p.name}</td><td>${p.client}</td><td><span class="status">${p.status}</span></td><td>${money(p.budget)}</td><td>${p.dueDate}</td><td><button class="delete" onclick="deleteProject(${p.id})">Delete</button></td></tr>`).join('');
+      taskTable.innerHTML = data.tasks.map(t => `<tr><td>${t.title}</td><td>${t.project}</td><td>${t.dueDate}</td><td><span class="status">${t.status}</span></td><td><button class="delete" onclick="deleteTask(${t.id})">Delete</button></td></tr>`).join('');
+      resourceList.innerHTML = data.resources.map(r => `<div class="resource-card"><p><span class="status">${r.type}</span></p><h3>${r.name}</h3><p class="muted">${r.contact || 'No contact/link added'}</p><p>${r.notes || ''}</p><button class="delete" onclick="deleteResource(${r.id})">Delete</button></div>`).join('');
+      const monthly = {}; data.transactions.forEach(t => { const month = t.date.slice(0, 7); if (!monthly[month]) monthly[month] = { income: 0, expenses: 0 }; if (t.type === 'income') monthly[month].income += Number(t.amount); if (t.type === 'expense') monthly[month].expenses += Number(t.amount); });
+      reportTable.innerHTML = Object.keys(monthly).sort().map(month => { const row = monthly[month]; return `<tr><td>${month}</td><td>${money(row.income)}</td><td>${money(row.expenses)}</td><td>${money(row.income - row.expenses)}</td></tr>`; }).join('');
+      if (selectedInvoice) renderInvoice(selectedInvoice);
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
